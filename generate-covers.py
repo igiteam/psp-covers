@@ -7,13 +7,13 @@ Shows title as text overlay when image fails to load
 
 import json
 import os
-from datetime import datetime
 
 # Configuration
-JSON_FILE = "psp_games_ppsspp.json"
-OUTPUT_HTML = "psp_games_ppsspp.html"
-PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/master/gamecube-cover-default.png"
+JSON_FILE = "pspgames.json"
+OUTPUT_HTML = "index.html"
+PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/master/PSP-cover-default.png"
 RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/psp-covers/tree/master/Named_Boxarts"
+
 
 def load_games_data():
     """Load games from JSON file and remove duplicates by TITLE"""
@@ -21,52 +21,53 @@ def load_games_data():
         print(f"❌ Error: {JSON_FILE} not found!")
         print("Please run the cover downloader first to generate the JSON file.")
         return None
-    
-    with open(JSON_FILE, 'r', encoding='utf-8') as f:
+
+    with open(JSON_FILE, "r", encoding="utf-8") as f:
         games = json.load(f)
-    
+
     # Remove duplicates by TITLE (keep first occurrence)
     seen_titles = set()
     unique_games = []
     for game in games:
-        title = game['title'].lower().strip()
-        if title not in seen_titles:
+        title = str(game.get("title", "")).lower().strip()
+        if title and title not in seen_titles:
             seen_titles.add(title)
             unique_games.append(game)
-    
+
     if len(unique_games) < len(games):
         print(f"✅ Removed {len(games) - len(unique_games)} duplicates by title")
-    
+
     print(f"✅ Loaded {len(unique_games)} unique games from {JSON_FILE}")
     return unique_games
 
+
 def generate_html(games):
     """Generate the grid website HTML"""
-    
-    games.sort(key=lambda x: x['title'].lower())
-    
+
+    games.sort(key=lambda x: str(x.get("title", "")).lower())
+
     total_games = len(games)
-    with_2d = sum(1 for g in games if g['cover_url'] != PLACEHOLDER_IMAGE)
-    
+    safe_placeholder = PLACEHOLDER_IMAGE.replace('"', "&quot;")
+
     html = f"""<!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gamecube Games Collection</title>
+  <title>PSP Games Collection</title>
 
-  <link rel="icon" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" sizes="180x180">
-  <link rel="icon" type="image/png" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" sizes="192x192">
-  <link rel="icon" type="image/png" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" sizes="512x512">
-  <meta itemprop="name" content="Gamecube Games Collection">
-  <meta property="og:title" content="Gamecube Games Collection">
+  <link rel="icon" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" sizes="180x180">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" sizes="192x192">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" sizes="512x512">
+  <meta itemprop="name" content="PSP Games Collection">
+  <meta property="og:title" content="PSP Games Collection">
   <meta property="og:url" content="">
   <meta property="og:type" content="website">
-  <meta name="twitter:title" content="Gamecube Games Collection">
+  <meta name="twitter:title" content="PSP Games Collection">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="apple-touch-icon" href="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" sizes="180x180">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" sizes="180x180">
 
   <style>
     body {{
@@ -182,7 +183,9 @@ def generate_html(games):
     /* Search container */
     #saved-search-container {{
       position: sticky;
+      top: 0;
       z-index: 10000;
+      background-color: #1a1a1a;
       margin-left: auto;
       margin-right: auto;
       margin: 8px 0px;
@@ -236,13 +239,13 @@ def generate_html(games):
 <body>
   <div id="saved-search-container">
     <div class="search-row">
-      <img src="https://cdn.sdappnet.cloud/rtx/images/gamecube-icon.png" class="icon" alt="Gamecube logo">
-      <input type="text" id="saved-search-input" placeholder="Search games...">
-      <a href="" target="_blank">
-        <img src="https://cdn.sdappnet.cloud/rtx/images/gamecube-controller.png" class="icon" alt="Gamecube">
+      <img src="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/psp-icon.png" class="icon" alt="PSP logo">
+      <input type="text" id="saved-search-input" placeholder="Search {total_games} games... (Press '/' to focus)">
+      <a href="https://www.ppsspp.org/" target="_blank">
+        <img src="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/psp-controller.png" class="icon" alt="PSP">
       </a>
-      <a href="https://cdn.sdappnet.cloud/rtx/gamecube-magazine.html" target="_blank">
-        <img src="https://cdn.sdappnet.cloud/rtx/images/gamecube-magazine.png" class="icon" alt="Gamecube Magazine">
+      <a href="https://igiteam.github.io/pspmagazines" target="_blank">
+        <img src="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/psp-magazine.png" class="icon" alt="PSP Magazine">
       </a>
     </div>
     <div id="saved-results-count"></div>
@@ -252,31 +255,44 @@ def generate_html(games):
 """
 
     for game in games:
-        title = game['title'].replace('"', '&quot;')
-        
-        if game['cover_url'] != PLACEHOLDER_IMAGE:
-            cover_url = game['cover_url']
+        title = str(game.get("title", "")).replace('"', "&quot;")
+        raw_cover = str(game.get("cover_url") or "").strip()
+        raw_3d = str(game.get("3d_cover_url") or "").strip()
+
+        if raw_cover and raw_cover != PLACEHOLDER_IMAGE:
+            cover_url = raw_cover.replace('"', "&quot;")
             has_real_cover = True
-        elif game['3d_cover_url'] != PLACEHOLDER_IMAGE:
-            cover_url = game['3d_cover_url']
+        elif raw_3d and raw_3d != PLACEHOLDER_IMAGE:
+            cover_url = raw_3d.replace('"', "&quot;")
             has_real_cover = True
         else:
-            cover_url = PLACEHOLDER_IMAGE
+            cover_url = safe_placeholder
             has_real_cover = False
-        
+
         # If no real cover, show title overlay immediately
         title_display = "flex" if not has_real_cover else "none"
-        
+
         html += f"""
         <div class="col px-1 mb-4 title-card" data-title-name="{title}" data-title-status="Play">
-          <a target="_blank" rel="norefferer" href="https://github.com/igiteam/psp-covers">
+          <a target="_blank" rel="noopener noreferrer" href="https://github.com/igiteam/psp-covers">
             <div class="mx-auto title-card-container">
               <div class="title-card-image-container" style="position: relative;">
                 <img
                   src="{cover_url}"
                   loading="lazy"
                   title="{title}"
-                  onerror="this.classList.add('error'); this.src='{PLACEHOLDER_IMAGE}'; this.parentNode.querySelector('.fallback-title').style.display='flex';">
+                  data-fallback-src="{safe_placeholder}"
+                  onerror="
+                    if (!this.dataset.fallbackApplied) {{
+                      this.dataset.fallbackApplied = '1';
+                      this.classList.add('error');
+                      if (this.dataset.fallbackSrc && this.src !== this.dataset.fallbackSrc) {{
+                        this.src = this.dataset.fallbackSrc;
+                      }}
+                      const fb = this.parentNode.querySelector('.fallback-title');
+                      if (fb) fb.style.display = 'flex';
+                    }}
+                  ">
                 <div class="fallback-title" style="display: {title_display}; position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); color: white; padding: 15px 8px 8px 8px; font-size: 12px; text-align: center; font-weight: 500;">{title}</div>
               </div>
               <div class="fill-color-Playable card-body text-center py-1 my-0"><small><strong>Play</strong></small></div>
@@ -288,9 +304,14 @@ def generate_html(games):
   </div>
 
   <script>
+    const searchInput = document.getElementById('saved-search-input');
+    const resultsCount = document.getElementById('saved-results-count');
+
     // Convert title cards to links
     function wrapCardsWithLinks() {{
       document.querySelectorAll('.title-card').forEach(card => {{
+        if (card.parentElement?.classList.contains('title-card-link')) return;
+
         const serial = card.getAttribute('data-serial');
         const title = card.getAttribute('data-title-name');
         const status = card.getAttribute('data-title-status');
@@ -321,15 +342,15 @@ def generate_html(games):
           const link = document.createElement('a');
 
           if (targetUrl) {{
-            link.href = targetUrl.replace(/\\/$/, '') + '/gamecube/' + url_path;
+            link.href = targetUrl.replace(/\\/$/, '') + '/PSP/' + url_path;
           }} else {{
-            link.href = 'https://meyt.netlify.app/search/' + url_path + ' gamecube';
+            link.href = 'https://meyt.macosxjs.com/search/' + url_path + ' PSP';
           }}
 
           link.className = 'title-card-link';
           link.rel = 'noopener noreferrer';
           link.target = '_blank';
-          
+
           if (title) link.setAttribute('data-title-name', title);
           if (serial) link.setAttribute('data-serial', serial);
           if (status) link.setAttribute('data-title-status', status);
@@ -345,24 +366,35 @@ def generate_html(games):
       }});
     }}
 
-    // Run link wrapping
-    wrapCardsWithLinks();
-    if (document.readyState === 'loading') {{
-      document.addEventListener('DOMContentLoaded', wrapCardsWithLinks);
-    }} else {{
-      wrapCardsWithLinks();
+    // Keep ?search= synced with the input bar in real time
+    function syncSearchParamToUrl(rawValue) {{
+      try {{
+        const url = new URL(window.location.href);
+        const trimmed = rawValue.trim();
+        if (trimmed) {{
+          url.searchParams.set('search', trimmed);
+        }} else {{
+          url.searchParams.delete('search');
+        }}
+        window.history.replaceState(null, '', url.toString());
+      }} catch (err) {{
+        // Ignore history restrictions if opened in restricted context
+      }}
     }}
-    setTimeout(wrapCardsWithLinks, 500);
 
-    // Search functionality
-    document.getElementById('saved-search-input').addEventListener('input', function (e) {{
-      const searchTerm = e.target.value.toLowerCase();
+    // Apply search filter and optionally update URL query string
+    function applySearchFilter(rawValue, updateUrl = true) {{
+      const searchTerm = rawValue.toLowerCase().trim();
       const cards = document.querySelectorAll('.title-card');
       let count = 0;
 
+      if (updateUrl) {{
+        syncSearchParamToUrl(rawValue);
+      }}
+
       cards.forEach(card => {{
-        const title = card.getAttribute('data-title-name') || '';
-        if (title.toLowerCase().includes(searchTerm) && searchTerm) {{
+        const title = (card.getAttribute('data-title-name') || '').toLowerCase();
+        if (searchTerm && title.includes(searchTerm)) {{
           card.classList.remove('hidden-game');
           card.classList.add('highlight-saved');
           count++;
@@ -375,15 +407,48 @@ def generate_html(games):
         }}
       }});
 
-      document.getElementById('saved-results-count').textContent =
+      resultsCount.textContent =
         searchTerm ? `Found ${{count}} game${{count !== 1 ? 's' : ''}}` : '';
+    }}
+
+    function applySearchFromUrl() {{
+      const params = new URLSearchParams(window.location.search);
+      const initialSearch = params.get('search');
+      if (initialSearch && initialSearch.trim() !== '') {{
+        searchInput.value = initialSearch;
+        applySearchFilter(initialSearch, false);
+      }}
+    }}
+
+    // Run link wrapping and initial ?search= filter
+    wrapCardsWithLinks();
+    applySearchFromUrl();
+    if (document.readyState === 'loading') {{
+      document.addEventListener('DOMContentLoaded', function() {{
+        wrapCardsWithLinks();
+        applySearchFromUrl();
+      }});
+    }}
+    setTimeout(function() {{
+      wrapCardsWithLinks();
+      applySearchFromUrl();
+    }}, 500);
+
+    // Real-time search + URL sync
+    searchInput.addEventListener('input', function (e) {{
+      applySearchFilter(e.target.value, true);
     }});
 
-    // Keyboard shortcut
+    // Keyboard shortcuts: '/' focuses search, 'Escape' clears search and URL param
     document.addEventListener('keydown', function(e) {{
-      if (e.key === '/' && !document.getElementById('saved-search-input').matches(':focus')) {{
+      if (e.key === '/' && document.activeElement !== searchInput) {{
         e.preventDefault();
-        document.getElementById('saved-search-input').focus();
+        searchInput.focus();
+      }}
+      if (e.key === 'Escape' && document.activeElement === searchInput) {{
+        searchInput.value = '';
+        applySearchFilter('', true);
+        searchInput.blur();
       }}
     }});
   </script>
@@ -394,24 +459,26 @@ def generate_html(games):
 
     return html
 
+
 def main():
-    print("🎮 Gamecube Games Grid Generator (Xemu Style)")
+    print("🎮 PSP Games Grid Generator (Xemu Style)")
     print("=" * 50)
-    
+
     games = load_games_data()
     if not games:
         return
-    
+
     print("🔄 Generating grid website...")
     html_content = generate_html(games)
-    
-    with open(OUTPUT_HTML, 'w', encoding='utf-8') as f:
+
+    with open(OUTPUT_HTML, "w", encoding="utf-8") as f:
         f.write(html_content)
-    
+
     print(f"✅ Website generated: {OUTPUT_HTML}")
     print(f"\n📊 Statistics:")
     print(f"   - Total games: {len(games)}")
-    print(f"   - With 2D covers: {sum(1 for g in games if g['cover_url'] != PLACEHOLDER_IMAGE)}")
+    print(f"   - With 2D covers: {sum(1 for g in games if g.get('cover_url') != PLACEHOLDER_IMAGE)}")
+
 
 if __name__ == "__main__":
     main()
