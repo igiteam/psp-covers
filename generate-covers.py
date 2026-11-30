@@ -88,6 +88,13 @@ def generate_html(games):
       z-index: 1000;
     }}
 
+    .title-card-link {{
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }}
+
     .title-card {{
       background: #2a2a2a;
       border-radius: 8px;
@@ -304,6 +311,7 @@ def generate_html(games):
   </div>
 
   <script>
+    const resultsContainer = document.getElementById('results');
     const searchInput = document.getElementById('saved-search-input');
     const resultsCount = document.getElementById('saved-results-count');
 
@@ -366,6 +374,13 @@ def generate_html(games):
       }});
     }}
 
+    wrapCardsWithLinks();
+
+    // Save original alphabetical order of wrapped card links
+    const originalLinks = Array.from(
+      resultsContainer.querySelectorAll(':scope > .title-card-link')
+    );
+
     // Keep ?search= synced with the input bar in real time
     function syncSearchParamToUrl(rawValue) {{
       try {{
@@ -382,33 +397,50 @@ def generate_html(games):
       }}
     }}
 
-    // Apply search filter and optionally update URL query string
+    // Apply search filter, move matches to top, and optionally update URL query string
     function applySearchFilter(rawValue, updateUrl = true) {{
       const searchTerm = rawValue.toLowerCase().trim();
-      const cards = document.querySelectorAll('.title-card');
-      let count = 0;
 
       if (updateUrl) {{
         syncSearchParamToUrl(rawValue);
       }}
 
-      cards.forEach(card => {{
-        const title = (card.getAttribute('data-title-name') || '').toLowerCase();
+      const matchingLinks = [];
+      const remainingLinks = [];
+
+      originalLinks.forEach(link => {{
+        const card = link.querySelector('.title-card');
+        const title = (
+          link.getAttribute('data-title-name') ||
+          card?.getAttribute('data-title-name') ||
+          ''
+        ).toLowerCase();
+
         if (searchTerm && title.includes(searchTerm)) {{
-          card.classList.remove('hidden-game');
-          card.classList.add('highlight-saved');
-          count++;
-        }} else if (searchTerm) {{
-          card.classList.add('hidden-game');
-          card.classList.remove('highlight-saved');
+          matchingLinks.push(link);
         }} else {{
-          card.classList.remove('hidden-game');
-          card.classList.remove('highlight-saved');
+          remainingLinks.push(link);
         }}
       }});
 
+      const orderedLinks = searchTerm
+        ? [...matchingLinks, ...remainingLinks]
+        : originalLinks;
+
+      orderedLinks.forEach(link => {{
+        const isMatch = matchingLinks.includes(link);
+        const card = link.querySelector('.title-card');
+
+        link.classList.toggle('hidden-game', !!searchTerm && !isMatch);
+        if (card) {{
+          card.classList.toggle('highlight-saved', !!searchTerm && isMatch);
+        }}
+
+        resultsContainer.appendChild(link);
+      }});
+
       resultsCount.textContent =
-        searchTerm ? `Found ${{count}} game${{count !== 1 ? 's' : ''}}` : '';
+        searchTerm ? `Found ${{matchingLinks.length}} game${{matchingLinks.length !== 1 ? 's' : ''}}` : '';
     }}
 
     function applySearchFromUrl() {{
@@ -420,8 +452,6 @@ def generate_html(games):
       }}
     }}
 
-    // Run link wrapping and initial ?search= filter
-    wrapCardsWithLinks();
     applySearchFromUrl();
     if (document.readyState === 'loading') {{
       document.addEventListener('DOMContentLoaded', function() {{
