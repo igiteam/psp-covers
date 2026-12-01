@@ -12,7 +12,7 @@ import os
 JSON_FILE = "pspgames.json"
 OUTPUT_HTML = "index.html"
 PLACEHOLDER_IMAGE = "https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/master/psp-cover-default.png"
-RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/psp-covers/tree/master/Named_Boxarts"
+RAW_BASE_URL = "https://raw.githubusercontent.com/igiteam/psp-covers/tree/master/covers"
 
 
 def load_games_data():
