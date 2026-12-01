@@ -59,14 +59,14 @@ def generate_html(games):
   <meta name="description" content="Browse and search {total_games} PSP game covers with instant filtering, zoom, and saved scroll position.">
   <title>PSP Games Collection - {total_games} Games</title>
 
-  <link rel="icon" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" type="image/png">
-  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" sizes="180x180">
-  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" sizes="192x192">
-  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png" sizes="512x512">
+  <link rel="icon" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/psp-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/psp-icon.png" sizes="180x180">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/psp-icon.png" sizes="192x192">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/psp-icon.png" sizes="512x512">
   <meta itemprop="name" content="PSP Games Collection">
   <meta property="og:title" content="PSP Games Collection - {total_games} Games">
   <meta property="og:description" content="Browse and search {total_games} PSP game covers with instant filtering, zoom, and saved scroll position.">
-  <meta property="og:image" content="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/PSP-icon.png">
+  <meta property="og:image" content="https://raw.githubusercontent.com/igiteam/psp-covers/refs/heads/main/psp-icon.png">
   <meta property="og:url" content="">
   <meta property="og:type" content="website">
   <meta name="twitter:title" content="PSP Games Collection - {total_games} Games">
